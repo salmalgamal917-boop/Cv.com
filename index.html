@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مولد السيرة الذاتية الذكي</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #f0f2f5;
+            padding: 30px;
+            display: flex;
+            gap: 30px;
+        }
+
+        /* لوحة إدخال البيانات */
+        .form-container {
+            flex: 1;
+            background: #fff;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+        }
+
+        /* لوحة عرض الـ CV */
+        .preview-container {
+            flex: 1;
+            background: #fff;
+            padding: 40px;
+            border-radius: 10px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+            min-height: 600px;
+        }
+
+        h2.title {
+            color: #2c3e50;
+            margin-bottom: 20px;
+            font-size: 22px;
+            border-bottom: 2px solid #3498db;
+            padding-bottom: 10px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: #34495e;
+        }
+
+        .form-group input, .form-group textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            height: 80px;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            background-color: #3498db;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background 0.3s;
+        }
+
+        button:hover {
+            background-color: #2980b9;
+        }
+
+        .print-btn {
+            background-color: #2ecc71;
+            margin-top: 15px;
+        }
+
+        .print-btn:hover {
+            background-color: #27ae60;
+        }
+
+        /* تنسيق الـ CV الفعلي داخل العرض */
+        .cv-header {
+            text-align: center;
+            border-bottom: 2px solid #3498db;
+            padding-bottom: 15px;
+            margin-bottom: 20px;
+        }
+
+        .cv-header h1 { color: #2c3e50; font-size: 26px; }
+        .cv-header p { color: #7f8c8d; font-size: 14px; margin-top: 5px; }
+
+        .cv-section { margin-bottom: 20px; }
+        .cv-section h3 { color: #3498db; font-size: 18px; border-bottom: 1px solid #ddd; padding-bottom: 5px; margin-bottom: 10px; }
+        .cv-section p { color: #333; font-size: 15px; white-space: pre-line; }
+
+        /* شاشات الموبايل أو عند الطباعة */
+        @media print {
+            .form-container, .print-btn, button { display: none !important; }
+            body { padding: 0; background: none; }
+            .preview-container { flex: 1; width: 100%; box-shadow: none; padding: 0; }
+        }
+
+        @media (max-width: 768px) {
+            body { flex-direction: column; padding: 10px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="form-container">
+        <h2 class="title">أدخلي بياناتكِ هنا</h2>
+        
+        <div class="form-group">
+            <label>الاسم الكامل</label>
+            <input type="text" id="input-name" placeholder="مثال: سارة أحمد">
+        </div>
+
+        <div class="form-group">
+            <label>المسمى الوظيفي</label>
+            <input type="text" id="input-title" placeholder="مثال: مصممة جرافيك / مهندسة برمجيات">
+        </div>
+
+        <div class="form-group">
+            <label>معلومات الاتصال</label>
+            <input type="text" id="input-contact" placeholder="البريد الإلكتروني | الهاتف | المدينة">
+        </div>
+
+        <div class="form-group">
+            <label>النبذة الشخصية / الملخص</label>
+            <textarea id="input-about" placeholder="اكتبي نبذة مختصرة عن شغفك وخبرتك..."></textarea>
+        </div>
+
+        <div class="form-group">
+            <label>الخبرات المهنية</label>
+            <textarea id="input-experience" placeholder="الشركة - الوظيفة (الفترة الزمنية)&#10;اكتبي مهامك هنا..."></textarea>
+        </div>
+
+        <div class="form-group">
+            <label>التعليم</label>
+            <textarea id="input-education" placeholder="الشهادة - الجامعة (السنة)"></textarea>
+        </div>
+
+        <div class="form-group">
+            <label>المهارات (افصلي بينها بفاصلة)</label>
+            <input type="text" id="input-skills" placeholder="مثال: HTML, CSS, JavaScript, التواصل">
+        </div>
+
+        <button onclick="generateCV()">توليد السيرة الذاتية ✨</button>
+        <button class="print-btn" onclick="window.print()">تحميل الـ CV كـ PDF 🖨️</button>
+    </div>
+
+    <div class="preview-container">
+        <div class="cv-header">
+            <h1 id="view-name">الاسم يظهر هنا</h1>
+            <p id="view-title">المسمى الوظيفي</p>
+            <p id="view-contact">معلومات الاتصال تظهر هنا</p>
+        </div>
+
+        <div class="cv-section">
+            <h3>النبذة الشخصية</h3>
+            <p id="view-about">النبذة الشخصية تظهر هنا بعد الكتابة والضغط على زر التوليد.</p>
+        </div>
+
+        <div class="cv-section">
+            <h3>الخبرة المهنية</h3>
+            <p id="view-experience">تفاصيل الخبرات المهنية...</p>
+        </div>
+
+        <div class="cv-section">
+            <h3>التعليم</h3>
+            <p id="view-education">تفاصيل التعليم والمؤهلات...</p>
+        </div>
+
+        <div class="cv-section">
+            <h3>المهارات</h3>
+            <p id="view-skills">المهارات...</p>
+        </div>
+    </div>
+
+    <script>
+        function generateCV() {
+            document.getElementById('view-name').innerText = document.getElementById('input-name').value || 'الاسم الكامل';
+            document.getElementById('view-title').innerText = document.getElementById('input-title').value || 'المسمى الوظيفي';
+            document.getElementById('view-contact').innerText = document.getElementById('input-contact').value || 'معلومات الاتصال';
+            document.getElementById('view-about').innerText = document.getElementById('input-about').value || 'النبذة الشخصية تظهر هنا';
+            document.getElementById('view-experience').innerText = document.getElementById('input-experience').value || 'تفاصيل الخبرة المهنية';
+            document.getElementById('view-education').innerText = document.getElementById('input-education').value || 'تفاصيل التعليم';
+            
+            // تنسيق المهارات لتظهر بشكل مرتب
+            let skills = document.getElementById('input-skills').value;
+            document.getElementById('view-skills').innerText = skills ? skills.split(',').join(' | ') : 'المهارات';
+        }
+    </script>
+
+</body>
+</html>
